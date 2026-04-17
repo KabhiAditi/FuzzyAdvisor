@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>FuzzyAdvisor — EDUC8EU Academic Pathway Intelligence System</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&family=Bebas+Neue&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root{--bg:#060a10;--sf:#0d1520;--sf2:#121d2e;--bd:#1e2f47;--ac:#00d4ff;--ac2:#7c3aed;--ac3:#f59e0b;--tx:#e2e8f0;--txd:#64748b;--txm:#94a3b8;--gr:#22c55e;--re:#ef4444;--or:#f97316;--yw:#eab308;--cy:#06b6d4;--ra:12px;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--tx);font-family:"DM Sans",sans-serif;font-size:15px;line-height:1.6;min-height:100vh;overflow-x:hidden;}
+body::before{content:"";position:fixed;inset:0;background-image:linear-gradient(rgba(0,212,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,.025) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+.app{position:relative;z-index:1;max-width:1440px;margin:0 auto;padding:0 24px 80px;}
+header{padding:28px 0 20px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.logo-title{font-family:"Bebas Neue",sans-serif;font-size:2.4rem;letter-spacing:3px;background:linear-gradient(135deg,var(--ac),var(--ac2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.logo-sub{font-family:"Space Mono",monospace;font-size:.65rem;color:var(--txd);letter-spacing:2px;text-transform:uppercase;margin-top:3px;}
+.hbadge{display:flex;align-items:center;gap:7px;background:var(--sf2);border:1px solid var(--bd);border-radius:100px;padding:7px 16px;font-size:.72rem;color:var(--txm);font-family:"Space Mono",monospace;}
+.bdot{width:7px;height:7px;border-radius:50%;background:var(--gr);box-shadow:0 0 7px var(--gr);animation:pd 2s ease-in-out infinite;}
+@keyframes pd{0%,100%{opacity:1;}50%{opacity:.4;}}
+.navrow{display:flex;gap:3px;margin:22px 0 0;border-bottom:1px solid var(--bd);flex-wrap:wrap;}
+.tbtn{background:none;border:none;color:var(--txd);font-family:"DM Sans",sans-serif;font-size:.85rem;font-weight:500;padding:9px 18px;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;margin-bottom:-1px;}
+.tbtn:hover{color:var(--txm);}.tbtn.active{color:var(--ac);border-bottom-color:var(--ac);}
+.tpanel{display:none;padding-top:26px;}.tpanel.active{display:block;}
+.stitle{font-family:"Space Mono",monospace;font-size:.65rem;letter-spacing:3px;text-transform:uppercase;color:var(--ac);margin-bottom:16px;display:flex;align-items:center;gap:10px;}
+.stitle::after{content:"";flex:1;height:1px;background:var(--bd);}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--ra);padding:20px;}
+.ctitle{font-size:.7rem;font-family:"Space Mono",monospace;color:var(--txd);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px;}
+/* Pathway select */
+.pwsel{width:100%;background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:12px 16px;color:var(--tx);font-family:"DM Sans",sans-serif;font-size:.92rem;outline:none;cursor:pointer;appearance:none;transition:border-color .2s;}
+.pwsel:focus{border-color:var(--ac);}.pwsel option{background:var(--sf2);}
+/* Inputs */
+.igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:13px;}
+.icard{background:var(--sf);border:1px solid var(--bd);border-radius:var(--ra);padding:17px;transition:border-color .2s,box-shadow .2s;}
+.icard:hover{border-color:rgba(0,212,255,.35);box-shadow:0 0 18px rgba(0,212,255,.12);}
+.ihdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:11px;}
+.ilabel{font-weight:600;font-size:.9rem;}.idesc{font-size:.7rem;color:var(--txd);margin-top:2px;}
+.ivbadge{font-family:"Space Mono",monospace;font-size:1.1rem;font-weight:700;color:var(--ac);text-align:right;line-height:1;}
+.itbadge{font-size:.6rem;color:var(--txd);font-family:"Space Mono",monospace;text-align:right;margin-top:2px;text-transform:uppercase;letter-spacing:1px;}
+input[type=range]{-webkit-appearance:none;width:100%;height:4px;border-radius:2px;outline:none;cursor:pointer;background:var(--bd);}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--ac);box-shadow:0 0 9px rgba(0,212,255,.5);transition:transform .1s;}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2);}
+.slabels{display:flex;justify-content:space-between;font-size:.6rem;color:var(--txd);font-family:"Space Mono",monospace;margin-top:5px;}
+.mfmini{display:flex;gap:3px;margin-top:9px;}
+.mft{flex:1;text-align:center;}
+.mfbw{height:22px;background:var(--sf2);border-radius:3px;overflow:hidden;position:relative;}
+.mfbf{position:absolute;bottom:0;left:0;right:0;background:var(--ac2);border-radius:3px 3px 0 0;transition:height .4s cubic-bezier(.34,1.56,.64,1);}
+.mfbf.on{background:var(--ac);}
+.mftl{font-size:.52rem;color:var(--txd);font-family:"Space Mono",monospace;text-transform:uppercase;margin-top:2px;}
+/* Prerequisites panel */
+.prereq-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:10px;}
+.prereq-toggle{display:flex;align-items:center;gap:9px;background:var(--sf2);border:1px solid var(--bd);border-radius:8px;padding:9px 12px;cursor:pointer;transition:border-color .2s;}
+.prereq-toggle:hover{border-color:rgba(0,212,255,.3);}
+.ptcheck{width:16px;height:16px;border-radius:4px;border:1px solid var(--bd);cursor:pointer;flex-shrink:0;accent-color:var(--ac);}
+.ptlabel{font-size:.75rem;color:var(--txm);line-height:1.3;}
+/* Run button */
+.irow{display:flex;justify-content:center;margin:26px 0 0;}
+.birun{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border:none;padding:13px 48px;border-radius:100px;font-family:"Space Mono",monospace;font-size:.85rem;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:transform .15s,box-shadow .2s;box-shadow:0 0 22px rgba(0,212,255,.3);}
+.birun:hover{transform:translateY(-2px);box-shadow:0 0 32px rgba(0,212,255,.5);}
+.birun:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+.spin{display:none;width:16px;height:16px;border:2px solid rgba(0,212,255,.2);border-top-color:var(--ac);border-radius:50%;animation:spin .6s linear infinite;margin-left:9px;vertical-align:middle;}
+.spin.on{display:inline-block;}@keyframes spin{to{transform:rotate(360deg);}}
+/* Result */
+.rpanel{opacity:0;transform:translateY(18px);transition:all .6s cubic-bezier(.22,1,.36,1);pointer-events:none;}
+.rpanel.vis{opacity:1;transform:none;pointer-events:auto;}
+.rtgrid{display:grid;grid-template-columns:220px 1fr;gap:16px;align-items:start;margin-bottom:18px;}
+@media(max-width:860px){.rtgrid{grid-template-columns:1fr;}}
+/* Score ring */
+.sring-card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--ra);padding:22px 16px;display:flex;flex-direction:column;align-items:center;text-align:center;}
+.sring{position:relative;width:140px;height:140px;margin-bottom:12px;}
+.sring svg{transform:rotate(-90deg);}
+.rbg{fill:none;stroke:var(--bd);stroke-width:10;}
+.rfill{fill:none;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(.22,1,.36,1),stroke .5s;}
+.scenter{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.snum{font-family:"Bebas Neue",sans-serif;font-size:2.3rem;line-height:1;color:var(--ac);}
+.sunit{font-size:.62rem;color:var(--txd);}
+.slabel{font-family:"Bebas Neue",sans-serif;font-size:1.3rem;letter-spacing:2px;margin-bottom:5px;}
+.smeta{font-size:.65rem;color:var(--txd);font-family:"Space Mono",monospace;}
+/* Stats */
+.srow{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:11px;}
+.scard{background:var(--sf2);border:1px solid var(--bd);border-radius:8px;padding:11px;text-align:center;}
+.sv{font-family:"Bebas Neue",sans-serif;font-size:1.7rem;color:var(--ac);line-height:1;}
+.sl{font-size:.6rem;color:var(--txd);font-family:"Space Mono",monospace;text-transform:uppercase;letter-spacing:1px;margin-top:3px;}
+/* Activations */
+.aclist{display:flex;flex-direction:column;gap:6px;}
+.acrow{display:flex;align-items:center;gap:9px;}
+.acterm{font-family:"Space Mono",monospace;font-size:.62rem;width:70px;text-transform:uppercase;letter-spacing:1px;flex-shrink:0;}
+.acbw{flex:1;height:6px;background:var(--bd);border-radius:3px;overflow:hidden;}
+.acbf{height:100%;border-radius:3px;transition:width .8s cubic-bezier(.22,1,.36,1);}
+.acpct{font-family:"Space Mono",monospace;font-size:.62rem;color:var(--txm);width:30px;text-align:right;flex-shrink:0;}
+/* Report card (EDUC8EU style) */
+.rcard{background:var(--sf);border:1px solid var(--bd);border-radius:var(--ra);overflow:hidden;}
+.rcard-hdr{background:linear-gradient(135deg,#0a4a7a,#1a3a6a);padding:14px 18px;}
+.rcard-hlbl{font-size:.62rem;font-family:"Space Mono",monospace;color:#93c5fd;letter-spacing:2px;text-transform:uppercase;margin-bottom:3px;}
+.rcard-pname{font-size:.95rem;font-weight:600;color:#e0f2fe;line-height:1.3;}
+.rcard-body{padding:16px 18px;}
+.ibadge{display:inline-block;padding:5px 18px;border-radius:6px;font-weight:700;font-size:.9rem;font-family:"Space Mono",monospace;letter-spacing:1px;}
+.rechdr{background:linear-gradient(135deg,#0a4a7a,#1a3a6a);padding:12px 18px;border-radius:7px;margin-bottom:12px;}
+.emorow{display:flex;flex-direction:column;align-items:center;margin:12px 0 8px;}
+.emoji{font-size:2.6rem;line-height:1;margin-bottom:4px;}
+.sent{font-size:.78rem;color:var(--txm);font-style:italic;}
+.atxt{font-size:.84rem;color:var(--txm);line-height:1.6;margin-bottom:12px;}
+.atxt strong{color:var(--tx);}
+.swgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px;}
+@media(max-width:600px){.swgrid{grid-template-columns:1fr;}}
+.swbox{background:var(--sf2);border:1px solid var(--bd);border-radius:7px;padding:11px;}
+.swt{font-size:.62rem;font-family:"Space Mono",monospace;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:7px;}
+.swi{display:flex;align-items:flex-start;gap:6px;font-size:.76rem;color:var(--txm);margin-bottom:4px;}
+.swdot{width:5px;height:5px;border-radius:50%;flex-shrink:0;margin-top:7px;}
+/* Prereq status */
+.prereq-status{margin-top:10px;}
+.prow{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid rgba(30,47,71,.5);font-size:.78rem;color:var(--txm);}
+.prow:last-child{border-bottom:none;}
+.pcheck{width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.6rem;flex-shrink:0;}
+.pcheck.ok{background:#22c55e22;color:#22c55e;}
+.pcheck.fail{background:#ef444422;color:#ef4444;}
+.pcheck.soft{background:#eab30822;color:#eab308;}
+/* RIASEC badge */
+.riasec-badge{display:inline-flex;gap:4px;margin-top:8px;}
+.rcode-chip{padding:3px 8px;border-radius:4px;font-family:"Space Mono",monospace;font-size:.68rem;font-weight:700;}
+/* Action buttons */
+.arow{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px;}
+.bact{padding:7px 20px;border-radius:6px;font-size:.78rem;font-family:"Space Mono",monospace;letter-spacing:1px;cursor:pointer;border:1px solid;transition:all .2s;}
+.bprint{background:var(--ac);border-color:var(--ac);color:#000;}.bprint:hover{background:#00b8e0;}
+.bfeed{background:transparent;border-color:var(--bd);color:var(--txm);}.bfeed:hover{border-color:var(--ac);color:var(--ac);}
+.rnote{font-size:.67rem;color:var(--txd);font-style:italic;margin-top:8px;}
+/* Domains */
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:11px;}
+.dcard{background:var(--sf);border:1px solid var(--bd);border-radius:var(--ra);padding:14px;transition:all .2s;}
+.dcard.top{border-color:rgba(0,212,255,.5);box-shadow:0 0 16px rgba(0,212,255,.12);}
+.dicon{font-size:1.6rem;margin-bottom:8px;}.dname{font-weight:600;font-size:.86rem;margin-bottom:3px;}
+.ddesc{font-size:.68rem;color:var(--txd);margin-bottom:9px;}
+.dsbw{height:5px;background:var(--bd);border-radius:3px;overflow:hidden;margin-bottom:4px;}
+.dsbf{height:100%;border-radius:3px;transition:width .8s cubic-bezier(.22,1,.36,1);}
+.dspct{font-family:"Space Mono",monospace;font-size:.68rem;color:var(--txm);}
+/* Roadmap */
+.rmgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media(max-width:760px){.rmgrid{grid-template-columns:1fr;}}
+.rmcard{background:var(--sf);border:1px solid var(--bd);border-radius:var(--ra);padding:16px;}
+.rmtitle{font-size:.68rem;font-family:"Space Mono",monospace;color:var(--txd);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:12px;}
+.rmsteps{display:flex;flex-direction:column;}
+.rmstep{display:flex;align-items:flex-start;gap:12px;padding:8px 0;position:relative;}
+.rmstep:not(:last-child)::after{content:"";position:absolute;left:12px;top:32px;bottom:-8px;width:2px;background:var(--bd);}
+.stepnode{width:24px;height:24px;border-radius:50%;border:2px solid;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-family:"Space Mono",monospace;font-weight:700;flex-shrink:0;background:var(--sf2);}
+.steptxt{font-size:.8rem;color:var(--txm);padding-top:2px;line-height:1.4;}
+.chip{display:inline-block;background:var(--sf2);border:1px solid var(--bd);border-radius:5px;padding:3px 10px;font-size:.7rem;color:var(--txm);margin:2px 2px 2px 0;}
+.rchip{display:inline-block;border-radius:100px;padding:3px 10px;font-size:.68rem;font-family:"Space Mono",monospace;margin:2px 2px 2px 0;}
+/* Decision tree */
+.dtree{display:flex;flex-direction:column;align-items:center;gap:0;padding:20px 0;}
+.dtnode{display:flex;flex-direction:column;align-items:center;gap:0;}
+.dtbox{padding:10px 18px;border-radius:8px;font-size:.8rem;text-align:center;min-width:180px;max-width:280px;border:1px solid;position:relative;}
+.dtbox.check{background:#0a4a7a22;border-color:#0a4a7a88;color:#93c5fd;}
+.dtbox.decision{background:#1a4a2a22;border-color:#1a4a2a88;color:#86efac;}
+.dtbox.riasec{background:var(--ac2)22;border-color:var(--ac2)88;color:#c4b5fd;}
+.dtbox.positive{background:#22c55e22;border-color:#22c55e88;color:#86efac;}
+.dtbox.negative{background:#ef444422;border-color:#ef444488;color:#fca5a5;}
+.dtbox-label{font-size:.62rem;font-family:"Space Mono",monospace;text-transform:uppercase;letter-spacing:1px;opacity:.7;margin-bottom:2px;}
+.dtbox-code{font-size:.58rem;font-family:"Space Mono",monospace;opacity:.5;margin-top:3px;}
+.dtarrow{display:flex;flex-direction:column;align-items:center;height:32px;position:relative;}
+.dtarrow::after{content:"";position:absolute;top:0;left:50%;width:2px;height:28px;background:var(--bd);}
+.dtarrow-label{font-size:.6rem;color:var(--txd);font-family:"Space Mono",monospace;position:absolute;top:8px;left:calc(50% + 6px);}
+.dtchildren{display:flex;gap:32px;justify-content:center;}
+.dtleg{display:flex;align-items:flex-start;gap:4px;font-size:.6rem;color:var(--txd);font-family:"Space Mono",monospace;text-transform:uppercase;}
+/* RIASEC tab */
+.riasec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:13px;}
+.rq-card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--ra);padding:16px;}
+.rq-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;}
+.rq-icon{font-size:1.8rem;}.rq-code{font-family:"Bebas Neue",sans-serif;font-size:1.6rem;color:var(--ac);}
+.rq-label{font-weight:600;font-size:.9rem;margin-bottom:3px;}.rq-desc{font-size:.72rem;color:var(--txd);margin-bottom:8px;}
+.rq-q{font-size:.8rem;color:var(--txm);margin-bottom:10px;font-style:italic;}
+.rq-score{font-family:"Space Mono",monospace;font-size:.85rem;color:var(--ac);text-align:right;min-width:30px;}
+/* Kappa tab */
+.kappa-form{display:flex;flex-direction:column;gap:12px;max-width:640px;}
+.kappa-table{width:100%;border-collapse:collapse;font-size:.84rem;margin-top:16px;}
+.kappa-table th{font-family:"Space Mono",monospace;font-size:.62rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--txd);padding:9px 12px;text-align:left;border-bottom:1px solid var(--bd);}
+.kappa-table td{padding:9px 12px;border-bottom:1px solid rgba(30,47,71,.5);color:var(--txm);}
+.kappa-result{background:var(--sf2);border:1px solid var(--bd);border-radius:10px;padding:20px;margin-top:16px;display:none;}
+.kappa-score{font-family:"Bebas Neue",sans-serif;font-size:3rem;color:var(--ac);line-height:1;}
+/* Pathways table */
+.pwtbl{width:100%;border-collapse:collapse;font-size:.82rem;}
+.pwtbl th{font-family:"Space Mono",monospace;font-size:.6rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--txd);padding:9px 11px;text-align:left;border-bottom:1px solid var(--bd);}
+.pwtbl td{padding:11px 11px;border-bottom:1px solid rgba(30,47,71,.5);color:var(--txm);vertical-align:middle;}
+.pwtbl tr:hover td{background:var(--sf2);}.pwtbl tr.toprow td{background:rgba(0,212,255,.04);}
+.pwtbl tr.toprow td:first-child{border-left:2px solid var(--ac);}
+.pwtitle{font-weight:500;color:var(--tx);font-size:.85rem;}.lvlbadge{display:inline-block;padding:2px 8px;border-radius:100px;font-size:.62rem;font-family:"Space Mono",monospace;margin-left:6px;vertical-align:middle;}
+.mbw{width:72px;height:5px;background:var(--bd);border-radius:3px;overflow:hidden;display:inline-block;margin-right:6px;vertical-align:middle;}
+.mbf{height:100%;border-radius:3px;}
+.spwbtn{padding:4px 12px;border-radius:5px;font-size:.68rem;font-family:"Space Mono",monospace;cursor:pointer;background:transparent;border:1px solid var(--bd);color:var(--txm);transition:all .2s;white-space:nowrap;}
+.spwbtn:hover{border-color:var(--ac);color:var(--ac);}.spwbtn.on{background:var(--ac);border-color:var(--ac);color:#000;}
+/* Fuzz tab */
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;}
+.fcard{background:var(--sf);border:1px solid var(--bd);border-radius:var(--ra);padding:14px;}
+.fvname{font-weight:600;font-size:.85rem;margin-bottom:8px;}.fterms{display:flex;flex-direction:column;gap:5px;}
+.frow{display:flex;align-items:center;gap:8px;}
+.ftname{font-family:"Space Mono",monospace;font-size:.62rem;text-transform:uppercase;letter-spacing:1px;width:82px;flex-shrink:0;color:var(--txd);}
+.fbw{flex:1;height:5px;background:var(--bd);border-radius:3px;overflow:hidden;}
+.fbf{height:100%;border-radius:3px;transition:width .5s;}
+.fpct{font-family:"Space Mono",monospace;font-size:.62rem;color:var(--txm);width:32px;text-align:right;flex-shrink:0;}
+/* Charts */
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:15px;}
+.ccard{background:var(--sf);border:1px solid var(--bd);border-radius:var(--ra);padding:15px;}
+.cctitle{font-size:.7rem;font-family:"Space Mono",monospace;color:var(--txm);margin-bottom:10px;text-transform:uppercase;letter-spacing:1px;}
+.cw{position:relative;height:145px;}.ow{position:relative;height:200px;}
+/* Rules */
+.rsearch{background:var(--sf);border:1px solid var(--bd);border-radius:7px;padding:8px 14px;color:var(--tx);font-family:"DM Sans",sans-serif;font-size:.88rem;width:100%;max-width:360px;outline:none;margin-bottom:14px;}
+.rsearch:focus{border-color:var(--ac);}
+.rtbl{width:100%;border-collapse:collapse;font-size:.8rem;}
+.rtbl th{font-family:"Space Mono",monospace;font-size:.6rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--txd);padding:9px 11px;text-align:left;border-bottom:1px solid var(--bd);}
+.rtbl td{padding:8px 11px;border-bottom:1px solid rgba(30,47,71,.5);color:var(--txm);vertical-align:top;}
+.rtbl tr:hover td{background:var(--sf2);}.rtbl tr.fired td{background:rgba(0,212,255,.04);}
+.rtbl tr.fired td:first-child{border-left:2px solid var(--ac);}
+.rtbl tr.paper-rule td:nth-child(2)::before{content:"[P] ";color:var(--ac3);font-family:"Space Mono",monospace;font-size:.6rem;}
+.rtbadge{display:inline-block;padding:2px 8px;border-radius:100px;font-size:.62rem;font-family:"Space Mono",monospace;text-transform:uppercase;letter-spacing:1px;}
+.fbadge{display:inline-flex;align-items:center;gap:3px;font-size:.6rem;font-family:"Space Mono",monospace;color:var(--ac);}
+.fdot{width:5px;height:5px;border-radius:50%;background:var(--ac);box-shadow:0 0 5px var(--ac);}
+.pbadge{display:inline-block;padding:1px 6px;border-radius:3px;font-size:.58rem;font-family:"Space Mono",monospace;background:var(--ac3)22;color:var(--ac3);margin-left:4px;}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--sf2);border:1px solid var(--bd);border-radius:8px;padding:10px 15px;font-size:.8rem;color:var(--tx);transform:translateY(60px);opacity:0;transition:all .3s;z-index:100;}
+.toast.show{transform:none;opacity:1;}
+@media print{.navrow,.irow,.arow,.prereq-grid{display:none;}.rpanel{opacity:1;transform:none;}}
+@media(max-width:600px){.igrid{grid-template-columns:1fr;}.srow{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div>
+    <div class="logo-title">FuzzyAdvisor</div>
+    <div class="logo-sub">EDUC8EU-Aligned &middot; Mamdani FLC + Expert System &middot; RIASEC Assessment</div>
+  </div>
+  <div class="hbadge"><div class="bdot"></div>6 Inputs &middot; 32 Rules (24 Paper-Validated) &middot; 8 Pathways &middot; 2 Subsystems</div>
+</header>
+
+<div class="navrow">
+  <button class="tbtn active" data-tab="advisor">&#11041; Advisor</button>
+  <button class="tbtn" data-tab="riasec">&#9685; RIASEC Assessment</button>
+  <button class="tbtn" data-tab="pathways">&#9672; Pathways</button>
+  <button class="tbtn" data-tab="decision_tree">&#9655; Decision Tree</button>
+  <button class="tbtn" data-tab="fuzzification">&#9673; Fuzzification</button>
+  <button class="tbtn" data-tab="charts">&#8767; MF Charts</button>
+  <button class="tbtn" data-tab="rules">&#8801; Rule Base</button>
+  <button class="tbtn" data-tab="kappa">&#954; Cohen&#39;s &#954;</button>
+</div>
+
+<!-- ADVISOR TAB -->
+<div id="tab-advisor" class="tpanel active">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:22px;align-items:end">
+    <div>
+      <div class="stitle">Select Learning Pathway</div>
+      <select class="pwsel" id="pwSel"><option value="">&#8212; Auto-select best match &#8212;</option></select>
+    </div>
+    <div id="riasecStatus" style="background:var(--sf2);border:1px solid var(--bd);border-radius:10px;padding:12px 16px;font-size:.8rem;color:var(--txd)">
+      &#9685; Complete the RIASEC tab to enable personality-based matching
+    </div>
+  </div>
+
+  <div class="stitle">Student Input Parameters (Paper Table 3 — Learner Model)</div>
+  <div class="igrid" id="igrid"></div>
+
+  <div style="margin-top:20px">
+    <div class="stitle">Programme Prerequisites (Expert System Inputs)</div>
+    <div class="prereq-grid" id="prereqGrid">
+      <label class="prereq-toggle"><input type="checkbox" class="ptcheck" id="p_english" checked> <span class="ptlabel">English language proficiency</span></label>
+      <label class="prereq-toggle"><input type="checkbox" class="ptcheck" id="p_degree" checked> <span class="ptlabel">Holds undergraduate degree</span></label>
+      <label class="prereq-toggle"><input type="checkbox" class="ptcheck" id="p_maths" checked> <span class="ptlabel">Mathematics background</span></label>
+      <label class="prereq-toggle"><input type="checkbox" class="ptcheck" id="p_programming" checked> <span class="ptlabel">Programming knowledge</span></label>
+      <label class="prereq-toggle"><input type="checkbox" class="ptcheck" id="p_cost_ok" checked> <span class="ptlabel">Cost is within budget</span></label>
+      <div style="display:flex;align-items:center;gap:8px;background:var(--sf2);border:1px solid var(--bd);border-radius:8px;padding:9px 12px;">
+        <span class="ptlabel" style="white-space:nowrap">GPA / Grade:</span>
+        <input type="range" min="2.0" max="4.0" step="0.1" value="3.2" id="p_gpa" style="flex:1">
+        <span id="gpaLabel" style="font-family:Space Mono,monospace;font-size:.78rem;color:var(--ac);min-width:28px">3.2</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="irow">
+    <button class="birun" id="birun" onclick="runInf()">&#9672; Run Inference <span class="spin" id="spin"></span></button>
+  </div>
+
+  <!-- RESULT PANEL -->
+  <div id="rpanel" class="rpanel" style="margin-top:32px">
+    <div class="stitle">Stage 1: Fuzzy Logic Controller Output</div>
+    <div class="rtgrid">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div class="sring-card">
+          <div class="sring">
+            <svg viewBox="0 0 140 140" width="140" height="140">
+              <circle class="rbg" cx="70" cy="70" r="58"/>
+              <circle class="rfill" id="rfill" cx="70" cy="70" r="58" stroke-dasharray="364.42" stroke-dashoffset="364.42" stroke="var(--ac)"/>
+            </svg>
+            <div class="scenter"><div class="snum" id="snum">0</div><div class="sunit">/ 100</div></div>
+          </div>
+          <div class="slabel" id="slabel">&#8212;</div>
+          <div class="smeta" id="smeta">Awaiting inference...</div>
+        </div>
+        <div class="srow">
+          <div class="scard"><div class="sv" id="sfired">&#8212;</div><div class="sl">Fired</div></div>
+          <div class="scard"><div class="sv">32</div><div class="sl">Rules</div></div>
+          <div class="scard"><div class="sv" id="sPaperFired">&#8212;</div><div class="sl">Paper [P]</div></div>
+        </div>
+        <div class="card">
+          <div class="ctitle">Output Term Activations</div>
+          <div class="aclist" id="aclist"><div style="color:var(--txd);font-size:.8rem">Run inference first.</div></div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <!-- Interest Level Card -->
+        <div class="rcard">
+          <div class="rcard-hdr">
+            <div class="rcard-hlbl">Your interest level for the</div>
+            <div class="rcard-pname" id="rpname1">&#8212;</div>
+            <div class="rcard-hlbl" style="margin-top:5px">learning pathway is defined:</div>
+          </div>
+          <div class="rcard-body">
+            <div style="font-size:.65rem;font-family:Space Mono,monospace;color:var(--txd);text-transform:uppercase;letter-spacing:1px;margin-bottom:7px">Interest / Recommendation Level</div>
+            <span class="ibadge" id="ibadge">&#8212;</span>
+            <div id="riasecBadgeWrap" style="margin-top:10px;display:none">
+              <div style="font-size:.65rem;font-family:Space Mono,monospace;color:var(--txd);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px">Holland RIASEC Code &middot; Personality Match</div>
+              <div class="riasec-badge" id="riasecBadge"></div>
+              <div style="font-size:.7rem;color:var(--txm);margin-top:5px" id="riasecBoostTxt"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Expert System Recommendation -->
+        <div class="rcard">
+          <div class="rechdr">
+            <div class="rcard-hlbl">Stage 2 &mdash; Expert System: The recommendation of FuzzyAdvisor for</div>
+            <div class="rcard-pname" id="rpname2">&#8212;</div>
+            <div class="rcard-hlbl" style="margin-top:4px">learning pathway is:</div>
+          </div>
+          <div class="rcard-body">
+            <div class="emorow">
+              <div class="emoji" id="emoji">&#8212;</div>
+              <div class="sent" id="sent">&#8212;</div>
+            </div>
+            <div class="atxt" id="atxt">&#8212;</div>
+            <!-- Prerequisites status -->
+            <div class="ctitle" style="margin-top:10px">Programme Prerequisites Check</div>
+            <div class="prereq-status" id="prereqStatus"></div>
+            <div class="swgrid" id="swgrid" style="margin-top:12px"></div>
+            <!-- Next step hint -->
+            <div id="nextStepWrap" style="background:rgba(0,212,255,.05);border:1px solid rgba(0,212,255,.2);border-radius:7px;padding:10px 14px;margin-top:10px;display:none">
+              <div style="font-size:.65rem;font-family:Space Mono,monospace;color:var(--ac);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Recommended Next Step</div>
+              <div id="nextStepText" style="font-size:.8rem;color:var(--txm)"></div>
+            </div>
+            <div class="arow">
+              <button class="bact bprint" onclick="window.print()">Print</button>
+              <button class="bact bfeed" onclick="showT('Thank you for your feedback!')">Feedback</button>
+            </div>
+            <div class="rnote">* This report reflects your current input profile. Re-run inference after adjusting parameters.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Defuzz chart -->
+    <div class="stitle" style="margin-top:24px">Defuzzification Surface (COG — Equation 3)</div>
+    <div class="card"><div class="ctitle">Aggregated Output Membership + Centroid Score</div><div class="ow"><canvas id="outChart"></canvas></div></div>
+
+    <!-- Domains -->
+    <div class="stitle" style="margin-top:24px">Recommended Learning Domains</div>
+    <div class="dgrid" id="dgrid"><div style="color:var(--txd);font-size:.85rem">Run inference to see domains.</div></div>
+
+    <!-- Roadmap -->
+    <div class="stitle" style="margin-top:24px">Learning Pathway Ahead</div>
+    <div class="rmgrid" id="rmgrid"><div style="color:var(--txd);font-size:.85rem">Run inference to see roadmap.</div></div>
+  </div>
+</div>
+
+<!-- RIASEC TAB -->
+<div id="tab-riasec" class="tpanel">
+  <div class="stitle">Holland / RIASEC Personality Assessment</div>
+  <p style="color:var(--txm);font-size:.83rem;margin-bottom:20px;max-width:680px">Rate each statement from 1 (Strongly Disagree) to 10 (Strongly Agree). Your Holland Code will be computed and used by the Expert System (Stage 2) to boost pathway matching, as described in the EDUC8EU paper ontology.</p>
+  <div class="riasec-grid" id="riasecGrid"></div>
+  <div style="margin-top:20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+    <button class="birun" style="padding:10px 32px;font-size:.78rem" onclick="computeRIASEC()">&#9672; Compute Holland Code</button>
+    <div id="riasecResult" style="font-family:Space Mono,monospace;font-size:.9rem;color:var(--txd)">Not assessed yet</div>
+  </div>
+</div>
+
+<!-- PATHWAYS TAB -->
+<div id="tab-pathways" class="tpanel">
+  <div class="stitle">All Learning Pathways &middot; Match Rankings</div>
+  <p style="color:var(--txd);font-size:.82rem;margin-bottom:16px">Rankings update after running inference. Click "Use This" to set a pathway as target.</p>
+  <div style="overflow-x:auto">
+    <table class="pwtbl"><thead><tr><th>#</th><th>Pathway</th><th>Domain</th><th>Match</th><th>Career</th><th>Duration</th><th>Action</th></tr></thead>
+    <tbody id="pwtbody"></tbody></table>
+  </div>
+</div>
+
+<!-- DECISION TREE TAB -->
+<div id="tab-decision_tree" class="tpanel">
+  <div class="stitle">Academic Advising Decision Tree (Paper Fig. 10 / 11)</div>
+  <p style="color:var(--txm);font-size:.83rem;margin-bottom:20px;max-width:680px">The expert system second subsystem follows this decision tree pattern for each pathway, checking prerequisites → interest degree → RIASEC personality code to arrive at a final recommendation.</p>
+  <div style="margin-bottom:16px">
+    <select class="pwsel" id="dtSel" style="max-width:400px" onchange="loadDecisionTree(this.value)">
+      <option value="">Select pathway to view its decision tree...</option>
+    </select>
+  </div>
+  <div id="dtreeContainer" style="overflow-x:auto"></div>
+  <div style="margin-top:20px;display:flex;gap:16px;flex-wrap:wrap">
+    <div class="dtleg"><div class="dtbox check" style="padding:4px 8px;min-width:0;font-size:.65rem">Check</div>Prerequisites check</div>
+    <div class="dtleg"><div class="dtbox decision" style="padding:4px 8px;min-width:0;font-size:.65rem">Decision</div>Interest level gate</div>
+    <div class="dtleg"><div class="dtbox riasec" style="padding:4px 8px;min-width:0;font-size:.65rem">RIASEC</div>Personality assessment</div>
+    <div class="dtleg"><div class="dtbox positive" style="padding:4px 8px;min-width:0;font-size:.65rem">&#10003;</div>Positive recommendation</div>
+    <div class="dtleg"><div class="dtbox negative" style="padding:4px 8px;min-width:0;font-size:.65rem">&#10007;</div>Negative recommendation</div>
+  </div>
+</div>
+
+<!-- FUZZIFICATION TAB -->
+<div id="tab-fuzzification" class="tpanel">
+  <div class="stitle">Fuzzification &mdash; Crisp &rarr; Linguistic Variables (Table 3)</div>
+  <p style="color:var(--txd);font-size:.82rem;margin-bottom:18px">Paper-exact per-variable terms with MF parameters from Figure 7. Run inference to populate.</p>
+  <div class="fgrid" id="fgrid"><div style="color:var(--txd)">Run inference first.</div></div>
+</div>
+
+<!-- CHARTS TAB -->
+<div id="tab-charts" class="tpanel">
+  <div class="stitle">Input Membership Functions (Figure 7 Parameters)</div>
+  <div class="cgrid" id="cgrid"></div>
+  <div style="margin-top:20px">
+    <div class="stitle">Output Variable &mdash; Student Interest Degree</div>
+    <div class="ccard" style="max-width:640px"><div class="cctitle">Output MFs</div><div class="ow"><canvas id="outMFChart"></canvas></div></div>
+  </div>
+</div>
+
+<!-- RULES TAB -->
+<div id="tab-rules" class="tpanel">
+  <div class="stitle">Rule Base &mdash; 32 Mamdani IF-THEN Rules</div>
+  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+    <input class="rsearch" type="text" placeholder="Search rules..." id="rsearch" oninput="filterR()"/>
+    <label style="display:flex;align-items:center;gap:6px;font-size:.78rem;color:var(--txm);cursor:pointer">
+      <input type="checkbox" id="showPaperOnly" onchange="filterR()"> Show paper rules only
+    </label>
+    <span style="font-size:.72rem;font-family:Space Mono,monospace;color:var(--txd)">[P] = paper-validated &nbsp; [E] = expert extension</span>
+  </div>
+  <div style="overflow-x:auto">
+    <table class="rtbl"><thead><tr><th>#</th><th>IF (Antecedents)</th><th>THEN</th><th>Type</th><th>Status</th></tr></thead>
+    <tbody id="rtbody"></tbody></table>
+  </div>
+</div>
+
+<!-- COHEN'S KAPPA TAB -->
+<div id="tab-kappa" class="tpanel">
+  <div class="stitle">Cohen&#39;s &#954; Inter-Rater Reliability Evaluation (Equation 4)</div>
+  <p style="color:var(--txm);font-size:.83rem;margin-bottom:20px;max-width:720px">
+    The paper validated EDUC8EU using 124 student cases and 5 academic advisors, achieving &#954; = 0.8831 (Table 5).
+    Enter matched system and advisor label pairs below to compute &#954; for your own test cases.
+  </p>
+  <div class="kappa-form">
+    <div>
+      <div class="ctitle">System Labels (comma-separated: positive/negative)</div>
+      <textarea id="kappaSystem" style="width:100%;background:var(--sf);border:1px solid var(--bd);border-radius:7px;padding:10px;color:var(--tx);font-family:Space Mono,monospace;font-size:.78rem;height:70px;resize:vertical;outline:none" placeholder="positive,positive,negative,positive,negative...">positive,positive,negative,positive,negative,positive,positive,positive,negative,negative,positive,positive,positive,negative,positive,positive,positive,negative,positive,positive</textarea>
+    </div>
+    <div>
+      <div class="ctitle">Advisor Labels (same count)</div>
+      <textarea id="kappaAdvisor" style="width:100%;background:var(--sf);border:1px solid var(--bd);border-radius:7px;padding:10px;color:var(--tx);font-family:Space Mono,monospace;font-size:.78rem;height:70px;resize:vertical;outline:none" placeholder="positive,positive,negative,negative,negative...">positive,positive,negative,positive,negative,positive,positive,positive,negative,negative,positive,positive,negative,negative,positive,positive,positive,positive,positive,positive</textarea>
+    </div>
+    <button class="birun" style="width:fit-content;padding:10px 32px;font-size:.78rem" onclick="computeKappa()">Compute &#954;</button>
+  </div>
+  <div class="kappa-result" id="kappaResult">
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:16px;margin-bottom:16px">
+      <div><div style="font-size:.65rem;font-family:Space Mono,monospace;color:var(--txd);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Cohen&#39;s &#954;</div><div class="kappa-score" id="kappaScore">&#8212;</div></div>
+      <div><div style="font-size:.65rem;font-family:Space Mono,monospace;color:var(--txd);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">P(a) Observed</div><div class="kappa-score" style="font-size:2rem" id="kappaPa">&#8212;</div></div>
+      <div><div style="font-size:.65rem;font-family:Space Mono,monospace;color:var(--txd);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">P(e) Expected</div><div class="kappa-score" style="font-size:2rem" id="kappaPe">&#8212;</div></div>
+      <div><div style="font-size:.65rem;font-family:Space Mono,monospace;color:var(--txd);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Agreement</div><div class="kappa-score" style="font-size:2rem" id="kappaAgreement">&#8212;</div></div>
+    </div>
+    <div id="kappaStrength" style="font-family:Space Mono,monospace;font-size:.9rem;margin-bottom:16px"></div>
+    <div style="overflow-x:auto">
+      <table class="kappa-table" id="kappaAgreementTable">
+        <thead><tr><th></th><th>Advisor Positive</th><th>Advisor Negative</th></tr></thead>
+        <tbody><tr><td style="font-family:Space Mono,monospace;font-size:.72rem;color:var(--ac)">System Positive</td><td id="kTP">&#8212;</td><td id="kFP">&#8212;</td></tr>
+        <tr><td style="font-family:Space Mono,monospace;font-size:.72rem;color:var(--re)">System Negative</td><td id="kFN">&#8212;</td><td id="kTN">&#8212;</td></tr></tbody>
+      </table>
+    </div>
+    <div style="font-size:.75rem;color:var(--txd);margin-top:12px">Paper reference: &#954; = 0.8831 after model correction (Table 5), rated as <strong style="color:var(--tx)">Almost Perfect</strong> agreement.</div>
+  </div>
+</div>
+
+</div><!-- /app -->
+<div class="toast" id="toast"></div>
+
+<script>
+const ICFG=[
+  {key:"past_performance",    label:"Past Performance",                   desc:"GPA, academic grades",              hints:["Poor","Fair","Good","Very Good"]},
+  {key:"perceived_difficulty",label:"Perceived Difficulty",               desc:"How challenging the pathway seems", hints:["Easy","Average","Hard"]},
+  {key:"career_opportunities",label:"Career Opportunities",               desc:"Job prospects after graduation",    hints:["Few","Some","Many"]},
+  {key:"peer_influence",      label:"Friends & Peers Influence",          desc:"Social environment & peer support", hints:["Low","Average","High"]},
+  {key:"reputation",          label:"Reputation of Pathway",              desc:"Institution / programme standing",  hints:["Low","Moderate","High"]},
+  {key:"cost",                label:"Cost of Pathway",                    desc:"Financial burden (high = worse)",   hints:["Low","Moderate","High"]},
+];
+const OC={very_low:"#ef4444",low:"#f97316",moderate:"#eab308",high:"#22c55e",very_high:"#06b6d4"};
+const DC={technology:"#00d4ff",business:"#22c55e",science:"#a78bfa",creative:"#f59e0b",social:"#34d399",health:"#f87171"};
+const RIASEC_COLORS={R:"#ef4444",I:"#06b6d4",A:"#f59e0b",S:"#22c55e",E:"#a78bfa",C:"#94a3b8"};
+
+let ST={vals:{},res:null,pwId:null,riasecScores:{},riasecCode:""};
+let outCI=null,rdata=[],allPW=[],rqData=[];
+let chartsOK=false,rulesOK=false;
+
+function trimJ(x,a,b,c){const l=b!==a?(x-a)/(b-a):(x===b?1:0);const r=c!==b?(c-x)/(c-b):(x===b?1:0);return Math.max(0,Math.min(l,r));}
+function trapJ(x,a,b,c,d){const l=b!==a?(x-a)/(b-a):(x>=b?1:0);const r=d!==c?(d-x)/(d-c):(x<=c?1:0);return Math.max(0,Math.min(Math.min(l,r),1));}
+
+async function init(){
+  buildSliders();
+  ICFG.forEach(c=>onSlider(c.key,5));
+  document.getElementById("p_gpa").oninput=e=>document.getElementById("gpaLabel").textContent=parseFloat(e.target.value).toFixed(1);
+  const [pwRes,rqRes]=await Promise.all([fetch("/api/pathways"),fetch("/api/riasec_questions")]);
+  allPW=await pwRes.json(); rqData=await rqRes.json();
+  const sel=document.getElementById("pwSel");
+  allPW.forEach(p=>{const o=document.createElement("option");o.value=p.id;o.textContent=p.short;sel.appendChild(o);});
+  const dtSel=document.getElementById("dtSel");
+  allPW.forEach(p=>{const o=document.createElement("option");o.value=p.id;o.textContent=p.short;dtSel.appendChild(o);});
+  renderPWT(allPW);
+  buildRIASEC();
+}
+
+function buildSliders(){
+  const g=document.getElementById("igrid");
+  ICFG.forEach(c=>{
+    ST.vals[c.key]=5;
+    const d=document.createElement("div");d.className="icard";
+    const hints=c.hints;
+    const hlen=hints.length;
+    const labelHtml=hints.length===4
+      ?`<span>0 ${hints[0]}</span><span>3.3 ${hints[1]}</span><span>6.5 ${hints[2]}</span><span>10 ${hints[3]}</span>`
+      :`<span>0 ${hints[0]}</span><span>5 ${hints[1]}</span><span>10 ${hints[2]}</span>`;
+    d.innerHTML=`<div class="ihdr">
+      <div><div class="ilabel">${c.label}</div><div class="idesc">${c.desc}</div></div>
+      <div><div class="ivbadge" id="v-${c.key}">5.0</div><div class="itbadge" id="t-${c.key}">&#8212;</div></div>
+    </div>
+    <input type="range" min="0" max="10" step="0.1" value="5" id="s-${c.key}" oninput="onSlider('${c.key}',this.value)"/>
+    <div class="slabels">${labelHtml}</div>
+    <div class="mfmini" id="mm-${c.key}"></div>`;
+    g.appendChild(d);
+  });
+}
+
+const TERM_MFS={
+  past_performance:{poor:[0,0,3,4.5],fair:[3.3,5,5,6.8],good:[5.3,7,7,8.8],very_good:[7.6,9,10,10]},
+  perceived_difficulty:{hard:[0,0,3,5],average:[3,5,5,7],easy:[5,7,10,10]},
+  career_opportunities:{few:[0,0,3,5],some:[3,5,5,7],many:[5,7,10,10]},
+  peer_influence:{low:[0,0,3,5],average:[3,5,5,7],high:[5,7,10,10]},
+  reputation:{low:[0,0,3,5],moderate:[3,5,5,7],high:[5,7,10,10]},
+  cost:{low:[0,0,3,5],moderate:[3,5,5,7],high:[5,7,10,10]},
+};
+const TERM_LABELS={poor:"Poor",fair:"Fair",good:"Good",very_good:"VGood",hard:"Hard",average:"Avg",easy:"Easy",few:"Few",some:"Some",many:"Many",low:"Low",moderate:"Mod",high:"High"};
+const TERM_COLORS_IN={poor:"#ef4444",fair:"#f97316",good:"#22c55e",very_good:"#06b6d4",hard:"#ef4444",average:"#eab308",easy:"#22c55e",few:"#ef4444",some:"#eab308",many:"#22c55e",low:"#ef4444",moderate:"#eab308",high:"#22c55e"};
+
+function onSlider(key,val){
+  val=parseFloat(val); ST.vals[key]=val;
+  document.getElementById("v-"+key).textContent=val.toFixed(1);
+  const pct=val/10*100;
+  document.getElementById("s-"+key).style.background=`linear-gradient(to right,var(--ac) ${pct}%,var(--bd) ${pct}%)`;
+  const terms=TERM_MFS[key]; if(!terms) return;
+  const mems={};
+  for(const[t,p] of Object.entries(terms)) mems[t]=trapJ(val,...p);
+  const wrap=document.getElementById("mm-"+key);
+  wrap.innerHTML=Object.entries(mems).map(([t,v])=>`
+    <div class="mft"><div class="mfbw"><div class="mfbf ${v>0.01?'on':''}" id="mb-${key}-${t}" style="height:${v*100}%"></div></div>
+    <div class="mftl">${TERM_LABELS[t]||t}</div></div>`).join("");
+  // Update term badge — find dominant term
+  let maxT="",maxV=0;
+  for(const[t,v] of Object.entries(mems)) if(v>maxV){maxV=v;maxT=t;}
+  document.getElementById("t-"+key).textContent=(TERM_LABELS[maxT]||maxT).toUpperCase();
+}
+
+function buildRIASEC(){
+  const g=document.getElementById("riasecGrid");
+  rqData.forEach(q=>{
+    const d=document.createElement("div");d.className="rq-card";
+    d.innerHTML=`<div class="rq-top"><div class="rq-icon">${q.icon}</div><div class="rq-code" style="color:${RIASEC_COLORS[q.id]||'var(--ac)'}">${q.id}</div></div>
+    <div class="rq-label">${q.label}</div><div class="rq-desc">${q.description}</div>
+    <div class="rq-q">${q.question}</div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <input type="range" min="1" max="10" step="1" value="5" id="rq-${q.id}" oninput="document.getElementById('rqs-${q.id}').textContent=this.value" style="flex:1"/>
+      <span class="rq-score" id="rqs-${q.id}">5</span>
+    </div>`;
+    g.appendChild(d);
+  });
+}
+
+function computeRIASEC(){
+  const scores={};
+  rqData.forEach(q=>{scores[q.id]=parseInt(document.getElementById("rq-"+q.id).value);});
+  ST.riasecScores=scores;
+  const sorted=Object.entries(scores).sort((a,b)=>b[1]-a[1]);
+  ST.riasecCode=sorted.slice(0,3).map(([c])=>c).join("");
+  const resultDiv=document.getElementById("riasecResult");
+  resultDiv.innerHTML=`Holland Code: <strong style="color:var(--ac);font-family:Space Mono,monospace;font-size:1.1rem">${ST.riasecCode}</strong> &nbsp;`;
+  sorted.forEach(([c,s])=>{
+    resultDiv.innerHTML+=`<span style="background:${RIASEC_COLORS[c]||'var(--ac)'}22;color:${RIASEC_COLORS[c]||'var(--ac)'};border:1px solid ${RIASEC_COLORS[c]||'var(--ac)'}44;padding:2px 8px;border-radius:4px;font-family:Space Mono,monospace;font-size:.72rem;margin-right:4px">${c}:${s}</span>`;
+  });
+  document.getElementById("riasecStatus").innerHTML=`&#9685; RIASEC assessed: <strong style="color:var(--ac);font-family:Space Mono,monospace">${ST.riasecCode}</strong> &mdash; personality matching active`;
+  document.getElementById("riasecStatus").style.borderColor="rgba(0,212,255,.4)";
+  showT(`Holland Code: ${ST.riasecCode} — personality matching enabled`);
+}
+
+async function runInf(){
+  const btn=document.getElementById("birun"),sp=document.getElementById("spin");
+  btn.disabled=true;sp.classList.add("on");
+  ST.pwId=document.getElementById("pwSel").value||null;
+  const profile={
+    english_proficiency: document.getElementById("p_english").checked,
+    has_degree: document.getElementById("p_degree").checked,
+    has_maths: document.getElementById("p_maths").checked,
+    has_programming: document.getElementById("p_programming").checked,
+    cost_affordable: document.getElementById("p_cost_ok").checked,
+    gpa: parseFloat(document.getElementById("p_gpa").value),
+  };
+  try{
+    const r=await fetch("/api/infer",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({...ST.vals,pathway_id:ST.pwId,riasec_scores:ST.riasecScores,student_profile:profile})});
+    const d=await r.json(); ST.res=d;
+    renderResult(d); renderFuzz(d);
+    if(rulesOK) renderRT(rdata);
+    renderPWT(d.ranked_pathways);
+    showT(`Score: ${d.score} \u00b7 ${d.label} \u00b7 ${d.expert.label}`);
+  }catch(e){showT("Error: "+e.message);}
+  btn.disabled=false;sp.classList.remove("on");
+}
+
+function renderResult(d){
+  document.getElementById("rpanel").classList.add("vis");
+  const C=2*Math.PI*58;
+  const rf=document.getElementById("rfill");rf.style.strokeDashoffset=C*(1-d.score/100);rf.style.stroke=d.color;
+  animN("snum",0,d.score,900);
+  document.getElementById("slabel").textContent=d.label;document.getElementById("slabel").style.color=d.color;
+  document.getElementById("smeta").textContent=`Rules fired: ${d.fired_count} / ${d.rules_total} \u00b7 COG Defuzzification`;
+  document.getElementById("sfired").textContent=d.fired_count;
+  const paperFired=d.all_rules.filter(r=>r.fired&&r.paper_rule).length;
+  document.getElementById("sPaperFired").textContent=paperFired;
+
+  // Activations
+  const al=document.getElementById("aclist");al.innerHTML="";
+  ["very_low","low","moderate","high","very_high"].forEach(t=>{
+    const v=d.term_activations[t]||0,c=OC[t]||"var(--ac)";
+    al.innerHTML+=`<div class="acrow"><div class="acterm" style="color:${c}">${t.replace("_"," ")}</div><div class="acbw"><div class="acbf" style="width:${v*100}%;background:${c}"></div></div><div class="acpct">${(v*100).toFixed(0)}%</div></div>`;
+  });
+
+  const pw=d.selected_pathway;
+  document.getElementById("rpname1").textContent=pw.title;
+  document.getElementById("rpname2").textContent=pw.title;
+  const lc={"Very Low":"#ef4444","Low":"#f97316","Moderate":"#eab308","High":"#22c55e","Very High":"#06b6d4"}[d.label]||"var(--ac)";
+  const ib=document.getElementById("ibadge");ib.textContent=d.label;ib.style.cssText=`background:${lc}22;color:${lc};border:1px solid ${lc}55`;
+
+  // RIASEC badge
+  if(d.riasec_code){
+    document.getElementById("riasecBadgeWrap").style.display="block";
+    const rb=document.getElementById("riasecBadge");rb.innerHTML="";
+    d.riasec_code.split("").forEach(c=>{
+      const chip=document.createElement("span");chip.className="rcode-chip";
+      chip.style.cssText=`background:${RIASEC_COLORS[c]||'#fff'}22;color:${RIASEC_COLORS[c]||'#fff'};border:1px solid ${RIASEC_COLORS[c]||'#fff'}44`;
+      chip.textContent=c;rb.appendChild(chip);
+    });
+    document.getElementById("riasecBoostTxt").textContent=`Personality match boost: ${(d.riasec_boost*100).toFixed(0)}%`;
+  }
+
+  // Expert system
+  const ex=d.expert;
+  document.getElementById("emoji").textContent=ex.emoji;
+  document.getElementById("sent").textContent=ex.sentiment;
+  document.getElementById("atxt").innerHTML="My analysis: "+ex.analysis;
+
+  // Prerequisites
+  const ps=document.getElementById("prereqStatus");ps.innerHTML="";
+  if(d.prereq&&d.prereq.prerequisites){
+    d.prereq.prerequisites.forEach(p=>{
+      const icon=p.met?"&#10003;":p.required?"&#10007;":"&#9651;";
+      const cls=p.met?"ok":p.required?"fail":"soft";
+      ps.innerHTML+=`<div class="prow"><div class="pcheck ${cls}">${icon}</div><span>${p.description}</span></div>`;
+    });
+  }
+
+  // Strengths & weaknesses
+  const sg=document.getElementById("swgrid");
+  const S=ex.strengths||[],I=ex.improvements||[];
+  sg.innerHTML=`<div class="swbox"><div class="swt" style="color:var(--gr)">\u2713 Strengths</div>${S.length?S.map(x=>`<div class="swi"><div class="swdot" style="background:var(--gr)"></div>${x}</div>`).join(""):"<div style='color:var(--txd);font-size:.76rem'>\u2014</div>"}</div>
+  <div class="swbox"><div class="swt" style="color:var(--or)">\u26a0 To Improve</div>${I.length?I.map(x=>`<div class="swi"><div class="swdot" style="background:var(--or)"></div>${x}</div>`).join(""):"<div style='color:var(--txd);font-size:.76rem'>All clear</div>"}</div>`;
+
+  // Next step
+  if(ex.next_step_hint){
+    document.getElementById("nextStepWrap").style.display="block";
+    document.getElementById("nextStepText").textContent=ex.next_step_hint;
+  }
+
+  renderOutChart(d.output_chart);
+  renderDomains(d.domain_scores,d.domains);
+  renderRoadmap(pw);
+}
+
+function renderOutChart(oc){
+  const ctx=document.getElementById("outChart").getContext("2d");
+  if(outCI)outCI.destroy();
+  const ds=Object.entries(OC).map(([t,c])=>({label:t.replace("_"," "),data:(oc.terms[t]||[]).map((y,i)=>({x:oc.universe[i],y})),borderColor:c+"88",backgroundColor:c+"18",fill:true,tension:0.4,pointRadius:0,borderWidth:1.5}));
+  ds.push({label:"Aggregated",data:oc.aggregated.map((y,i)=>({x:oc.universe[i],y})),borderColor:"rgba(255,255,255,.6)",backgroundColor:"rgba(255,255,255,.07)",fill:true,tension:0.3,pointRadius:0,borderWidth:2.5});
+  outCI=new Chart(ctx,{type:"line",data:{datasets:ds},options:{responsive:true,maintainAspectRatio:false,scales:{x:{type:"linear",min:0,max:100,grid:{color:"rgba(255,255,255,.04)"},ticks:{color:"#64748b",font:{size:10}}},y:{min:0,max:1.05,grid:{color:"rgba(255,255,255,.04)"},ticks:{color:"#64748b",font:{size:10}}}},plugins:{legend:{labels:{color:"#94a3b8",font:{size:9},boxWidth:8}}}}});
+}
+
+function renderDomains(ds,defs){
+  const g=document.getElementById("dgrid");g.innerHTML="";
+  const mx=ds[0][1];
+  ds.forEach(([id,sc],i)=>{
+    const def=defs[id];const pct=(sc/mx*100).toFixed(0);const dc=DC[id]||"#64748b";
+    g.innerHTML+=`<div class="dcard ${i===0?'top':''}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div class="dicon">${def.icon}</div>
+        ${i<3?`<span style="background:${dc}22;color:${dc};border:1px solid ${dc}44;padding:2px 8px;border-radius:100px;font-size:.58rem;font-family:Space Mono,monospace">${["Top","2nd","3rd"][i]}</span>`:""}
+      </div>
+      <div class="dname" style="color:${dc}">${def.label}</div>
+      <div class="ddesc">${def.description}</div>
+      <div class="dsbw"><div class="dsbf" style="width:${pct}%;background:${dc}"></div></div>
+      <div class="dspct">${sc.toFixed(1)} pts</div></div>`;
+  });
+}
+
+function renderRoadmap(pw){
+  const rg=document.getElementById("rmgrid");rg.innerHTML="";
+  const SC=["var(--ac)","var(--gr)","var(--ac3)","var(--ac2)"];
+  const steps=(pw.next_steps||[]).map((s,i)=>`<div class="rmstep"><div class="stepnode" style="border-color:${SC[i%4]};color:${SC[i%4]}">${i+1}</div><div class="steptxt">${s}</div></div>`).join("");
+  rg.innerHTML+=`<div class="rmcard"><div class="rmtitle">&#128205; Next Steps After ${pw.level}</div><div class="rmsteps">${steps}</div></div>`;
+  const sc=(pw.subjects||[]).map(s=>`<span class="chip">${s}</span>`).join("");
+  const rc=(pw.roles||[]).map((r,i)=>{const c=["#00d4ff","#22c55e","#f59e0b","#a78bfa"][i%4];return`<span class="rchip" style="background:${c}18;color:${c};border:1px solid ${c}44">${r}</span>`;}).join("");
+  const tc=(pw.tags||[]).map(t=>`<span class="chip" style="border-color:rgba(0,212,255,.2);color:var(--txd)">${t}</span>`).join("");
+  rg.innerHTML+=`<div class="rmcard">
+    <div class="rmtitle">&#128218; Core Subjects</div><div>${sc}</div>
+    <div class="rmtitle" style="margin-top:14px">&#128188; Career Roles</div><div>${rc}</div>
+    <div class="rmtitle" style="margin-top:14px">&#127991; Skills & Topics</div><div>${tc}</div>
+  </div>`;
+}
+
+function renderPWT(pws){
+  const tb=document.getElementById("pwtbody");tb.innerHTML="";
+  pws.forEach((p,i)=>{
+    const dc=DC[p.domain]||"#64748b";const m=p.match_score||50;const on=p.id===ST.pwId;
+    tb.innerHTML+=`<tr class="${i===0?"toprow":""}">
+      <td><span style="font-family:Space Mono,monospace;font-size:.75rem;color:${i===0?"var(--ac)":"var(--txd)"}">${i+1}</span></td>
+      <td><div class="pwtitle">${p.title}</div><span class="lvlbadge" style="background:${dc}18;color:${dc}">${p.level}</span></td>
+      <td><span style="color:${dc};font-size:.76rem">${p.domain}</span></td>
+      <td><div style="display:flex;align-items:center"><div class="mbw"><div class="mbf" style="width:${m}%;background:${dc}"></div></div><span style="font-family:Space Mono,monospace;font-size:.7rem;color:var(--txm)">${m}%</span></div></td>
+      <td><span style="font-family:Space Mono,monospace;font-size:.75rem;color:var(--ac)">${p.career_score}/10</span></td>
+      <td style="color:var(--txd);font-size:.75rem">${p.duration}</td>
+      <td><button class="spwbtn ${on?"on":""}" onclick="selPW('${p.id}',this)">${on?"&#10003; Selected":"Use This"}</button></td>
+    </tr>`;
+  });
+}
+
+function selPW(id,btn){
+  ST.pwId=id;document.getElementById("pwSel").value=id;
+  document.querySelectorAll(".spwbtn").forEach(b=>{b.classList.remove("on");b.innerHTML="Use This";});
+  btn.classList.add("on");btn.innerHTML="&#10003; Selected";
+  showT("Pathway selected. Re-run inference to update report.");
+}
+
+function renderFuzz(d){
+  const g=document.getElementById("fgrid");g.innerHTML="";
+  for(const [vk,terms] of Object.entries(d.fuzz)){
+    let rows="";
+    for(const [t,v] of Object.entries(terms)){
+      const pct=(v*100).toFixed(1),c=TERM_COLORS_IN[t]||"var(--ac)",a=v>0.01;
+      rows+=`<div class="frow"><div class="ftname" style="${a?"color:"+c:""}">${t.replace("_"," ")}</div><div class="fbw"><div class="fbf" style="width:${pct}%;background:${c}"></div></div><div class="fpct">${pct}%</div></div>`;
+    }
+    const display={past_performance:"Past Performance",perceived_difficulty:"Perceived Difficulty",career_opportunities:"Career Opportunities",peer_influence:"Peers Influence",reputation:"Reputation",cost:"Cost"};
+    g.innerHTML+=`<div class="fcard"><div class="fvname">${display[vk]||vk} <span style="font-family:Space Mono,monospace;font-size:.7rem;color:var(--ac)">= ${ST.vals[vk].toFixed(1)}</span></div><div class="fterms">${rows}</div></div>`;
+  }
+}
+
+async function loadCharts(){
+  const r=await fetch("/api/mf_data");const mfd=await r.json();
+  const g=document.getElementById("cgrid");g.innerHTML="";
+  const vdisp=mfd.var_display||{};const tdisp=mfd.term_display||{};
+  for(const [vk,terms] of Object.entries(mfd.inputs)){
+    const id="cc-"+vk;
+    g.innerHTML+=`<div class="ccard"><div class="cctitle">${vdisp[vk]||vk}</div><div class="cw"><canvas id="${id}"></canvas></div></div>`;
+    setTimeout(()=>{
+      new Chart(document.getElementById(id).getContext("2d"),{type:"line",data:{datasets:Object.entries(terms).map(([t,v])=>({label:tdisp[t]||t,data:v.map((y,i)=>({x:mfd.universe[i],y})),borderColor:TERM_COLORS_IN[t]||"#94a3b8",backgroundColor:(TERM_COLORS_IN[t]||"#94a3b8")+"22",fill:true,tension:0.3,pointRadius:0,borderWidth:2}))},options:{responsive:true,maintainAspectRatio:false,scales:{x:{type:"linear",min:0,max:10,grid:{color:"rgba(255,255,255,.04)"},ticks:{color:"#64748b",font:{size:10}}},y:{min:0,max:1.05,grid:{color:"rgba(255,255,255,.04)"},ticks:{color:"#64748b",font:{size:10}}}},plugins:{legend:{labels:{color:"#94a3b8",font:{size:9},boxWidth:7}}}}});
+    },50);
+  }
+  setTimeout(()=>{
+    new Chart(document.getElementById("outMFChart").getContext("2d"),{type:"line",data:{datasets:Object.entries(mfd.output).map(([t,v])=>({label:tdisp[t]||t,data:v.map((y,i)=>({x:mfd.output_universe[i],y})),borderColor:OC[t],backgroundColor:OC[t]+"22",fill:true,tension:0.3,pointRadius:0,borderWidth:2}))},options:{responsive:true,maintainAspectRatio:false,scales:{x:{type:"linear",min:0,max:100,grid:{color:"rgba(255,255,255,.04)"},ticks:{color:"#64748b",font:{size:10}}},y:{min:0,max:1.05,grid:{color:"rgba(255,255,255,.04)"},ticks:{color:"#64748b",font:{size:10}}}},plugins:{legend:{labels:{color:"#94a3b8",font:{size:9},boxWidth:7}}}}});
+  },100);
+}
+
+async function loadRules(){
+  const r=await fetch("/api/rules");rdata=await r.json();renderRT(rdata);
+}
+
+function renderRT(rules){
+  const tb=document.getElementById("rtbody");tb.innerHTML="";
+  const paperOnly=document.getElementById("showPaperOnly")?.checked;
+  const q=(document.getElementById("rsearch")?.value||"").toLowerCase();
+  rules.filter(r=>{
+    if(paperOnly&&!r.paper_rule) return false;
+    if(q&&!r.if.toLowerCase().includes(q)&&!r.then.toLowerCase().includes(q)) return false;
+    return true;
+  }).forEach(r=>{
+    const f=ST.res?.all_rules?.find(x=>x.rule_id===r.id);
+    const fired=f?.fired||false;
+    const c=OC[r.consequent]||"#64748b";
+    tb.innerHTML+=`<tr class="${fired?"fired":""} ${r.paper_rule?"paper-rule":""}">
+      <td style="font-family:Space Mono,monospace;font-size:.65rem;color:var(--txd)">${r.id}</td>
+      <td style="color:var(--tx)">${r.if}</td>
+      <td><span class="rtbadge" style="background:${c}22;color:${c};border:1px solid ${c}44">${r.then.replace("Interest is ","")}</span></td>
+      <td>${r.paper_rule?'<span class="pbadge">[P]</span>':'<span style="font-size:.62rem;color:var(--txd);font-family:Space Mono,monospace">[E]</span>'}</td>
+      <td>${fired?'<span class="fbadge"><span class="fdot"></span>FIRED</span>':'<span style="color:var(--txd);font-size:.62rem;font-family:Space Mono,monospace">idle</span>'}</td>
+    </tr>`;
+  });
+}
+
+function filterR(){if(rulesOK)renderRT(rdata);}
+
+async function loadDecisionTree(pwId){
+  if(!pwId){document.getElementById("dtreeContainer").innerHTML="";return;}
+  const r=await fetch("/api/decision_tree/"+pwId);
+  const dt=await r.json();
+  const container=document.getElementById("dtreeContainer");
+  container.innerHTML=`<div style="font-family:Space Mono,monospace;font-size:.78rem;color:var(--ac);margin-bottom:16px">${dt.label}</div>`;
+  function renderNode(node, indent=0){
+    if(!node) return "";
+    const pad=indent*20;
+    let html=`<div style="padding-left:${pad}px;margin:6px 0">
+      <div class="dtbox ${node.type}" style="display:inline-block">${node.label}
+        ${node.code?`<div class="dtbox-code">${node.code}</div>`:""}
+      </div>`;
+    if(node.yes&&typeof node.yes==="object") html+=`<div style="padding-left:20px;font-size:.65rem;color:var(--txd);font-family:Space Mono,monospace;margin-top:2px">YES &rarr;</div>${renderNode(node.yes,indent+1)}`;
+    else if(node.yes) html+=`<div style="padding-left:20px">${renderNode({id:node.yes,label:node.yes,type:"decision"},indent+1)}</div>`;
+    if(node.no&&typeof node.no==="object") html+=`<div style="padding-left:20px;font-size:.65rem;color:var(--txd);font-family:Space Mono,monospace;margin-top:2px">NO &rarr;</div>${renderNode(node.no,indent+1)}`;
+    if(node.high&&typeof node.high==="object") html+=`<div style="padding-left:20px;font-size:.65rem;color:var(--gr);font-family:Space Mono,monospace;margin-top:2px">AVERAGE OR HIGHER &rarr;</div>${renderNode(node.high,indent+1)}`;
+    if(node.low&&typeof node.low==="object") html+=`<div style="padding-left:20px;font-size:.65rem;color:var(--re);font-family:Space Mono,monospace;margin-top:2px">BELOW AVERAGE &rarr;</div>${renderNode(node.low,indent+1)}`;
+    if(node.match&&typeof node.match==="object") html+=`<div style="padding-left:20px;font-size:.65rem;color:var(--gr);font-family:Space Mono,monospace;margin-top:2px">MATCH &rarr;</div>${renderNode(node.match,indent+1)}`;
+    if(node.nomatch&&typeof node.nomatch==="object") html+=`<div style="padding-left:20px;font-size:.65rem;color:var(--or);font-family:Space Mono,monospace;margin-top:2px">NO MATCH &rarr;</div>${renderNode(node.nomatch,indent+1)}`;
+    html+="</div>";
+    return html;
+  }
+  dt.nodes.forEach(n=>container.innerHTML+=renderNode(n));
+}
+
+async function computeKappa(){
+  const sys=document.getElementById("kappaSystem").value.split(",").map(s=>s.trim().toLowerCase()).filter(Boolean);
+  const adv=document.getElementById("kappaAdvisor").value.split(",").map(s=>s.trim().toLowerCase()).filter(Boolean);
+  try{
+    const r=await fetch("/api/kappa",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({system_labels:sys,advisor_labels:adv})});
+    const d=await r.json();
+    const kr=document.getElementById("kappaResult");kr.style.display="block";
+    const kc=d.kappa>=0.81?"var(--cy)":d.kappa>=0.61?"var(--gr)":d.kappa>=0.41?"var(--yw)":"var(--re)";
+    document.getElementById("kappaScore").textContent=d.kappa;document.getElementById("kappaScore").style.color=kc;
+    document.getElementById("kappaPa").textContent=(d.pa*100).toFixed(1)+"%";
+    document.getElementById("kappaPe").textContent=(d.pe*100).toFixed(1)+"%";
+    document.getElementById("kappaAgreement").textContent=d.agreement_pct+"%";
+    document.getElementById("kappaStrength").innerHTML=`Strength of agreement: <strong style="color:${kc}">${d.strength}</strong> (n=${d.n})`;
+    document.getElementById("kTP").textContent=d.tp;document.getElementById("kFP").textContent=d.fp;
+    document.getElementById("kFN").textContent=d.fn;document.getElementById("kTN").textContent=d.tn;
+    showT(`Cohen's κ = ${d.kappa} — ${d.strength}`);
+  }catch(e){showT("Kappa error: "+e.message);}
+}
+
+document.querySelectorAll(".tbtn").forEach(b=>{
+  b.addEventListener("click",()=>{
+    document.querySelectorAll(".tbtn").forEach(x=>x.classList.remove("active"));
+    document.querySelectorAll(".tpanel").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");const tab=b.dataset.tab;
+    document.getElementById("tab-"+tab).classList.add("active");
+    if(tab==="charts"&&!chartsOK){loadCharts();chartsOK=true;}
+    if(tab==="rules"&&!rulesOK){loadRules();rulesOK=true;}
+    if(tab==="rules"&&rulesOK&&ST.res) renderRT(rdata);
+  });
+});
+
+function animN(id,from,to,dur){
+  const el=document.getElementById(id);const t0=performance.now();
+  (function s(now){const t=Math.min((now-t0)/dur,1),e=1-Math.pow(1-t,3);
+  el.textContent=(from+(to-from)*e).toFixed(1);if(t<1)requestAnimationFrame(s);})(performance.now());
+}
+let _tt;function showT(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");clearTimeout(_tt);_tt=setTimeout(()=>t.classList.remove("show"),3500);}
+
+init();
+</script>
+</body>
+</html>
